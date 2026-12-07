@@ -143,7 +143,7 @@ const DATOS_DEPARTAMENTOS = {
     geografia: ["Río Lempa", "Cerro El Imposible", "Laguna de San Miguel"],
     personajes: ["Manuel José Arce (Primer presidente de Centroamérica)", "Esteban Castro"]
   },
-  "la Unión": {
+  "La Unión": {
     zona: "Oriental",
     cabecera: "La Unión",
     extension: "1,200.0 km²",
@@ -155,7 +155,7 @@ const DATOS_DEPARTAMENTOS = {
     geografia: ["Río Lempa", "Cerro El Imposible", "Laguna de La Unión"],
     personajes: ["Manuel José Arce (Primer presidente de Centroamérica)", "Esteban Castro"]
   },
-  "morazán": {
+  "Morazán": {
     zona: "Oriental",
     cabecera: "San Francisco Gotera",
     extension: "1,200.0 km²",   
