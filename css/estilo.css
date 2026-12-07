@@ -1,0 +1,47 @@
+/* Estilos generales y paleta de colores */
+body {
+  background-color: #EAE8FA;
+  color: #2B2A4C;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.bg-navy {
+  background-color: #323060;
+}
+
+.btn-navy {
+  background-color: #46437A;
+}
+
+.btn-navy:hover {
+  background-color: #323060;
+}
+
+/* Efecto de transición y relieve al pasar el cursor sobre un departamento */
+.departamento {
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  cursor: pointer;
+  transition: fill 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+}
+
+.departamento:hover {
+  fill: #1E40AF !important;
+  filter: drop-shadow(0px 8px 10px rgba(30, 58, 138, 0.45));
+  transform: translateY(-3px);
+}
+
+/* Mini-mapas de las tarjetas inferiores */
+.mini-depto {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mini-depto:hover {
+  opacity: 0.85;
+}
+
+/* Tooltip flotante */
+#tooltip {
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}

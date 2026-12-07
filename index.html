@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explora El Salvador - Mapa Interactivo</title>
+     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="css/aos.css" rel="stylesheet" />
+  <script src="js/d3.min.js"></script>
+  <link rel="stylesheet" href="css/estilo.css" />
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between">
+      <button onclick="mostrarInicio()" class="flex items-center gap-2 font-bold text-lg tracking-wide">
+        <span class="text-xs uppercase opacity-80">SV</span> El Salvador
+      </button>
+      <nav class="flex items-center gap-6 text-sm font-medium">
+        <button onclick="mostrarInicio()" class="border-b-2 border-white pb-1">Inicio</button>
+        <a href="#info-pais" onclick="mostrarInicio()" class="hover:text-indigo-200 transition">El Salvador</a>
+        <a href="#regiones" onclick="mostrarInicio()" class="hover:text-indigo-200 transition">Historia</a>
+        <div class="relative group">
+          <button class="flex items-center gap-1 hover:text-indigo-200 transition py-1">Zonas ▾</button>
+          <div class="hidden group-hover:block absolute right-0 mt-0 w-64 bg-white text-slate-800 rounded-xl shadow-xl p-4 z-50 border border-indigo-100">
+            <div class="mb-3">
+              <p class="text-xs font-bold uppercase text-indigo-700 mb-1">Zona Occidental</p>
+              <ul id="menu-occidental" class="text-xs space-y-1"></ul>
+            </div>
+            <div class="mb-3">
+              <p class="text-xs font-bold uppercase text-indigo-700 mb-1">Zona Central</p>
+              <ul id="menu-central" class="text-xs space-y-1"></ul>
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase text-indigo-700 mb-1">Zona Oriental</p>
+              <ul id="menu-oriental" class="text-xs space-y-1"></ul>
+            </div>
+          </div>
+        </div>
+        <a href="#footer" class="hover:text-indigo-200 transition">Contactos</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-10">
+
+    <!-- VISTA 1: INICIO -->
+    <section id="vista-inicio">
+      <div class="text-center mb-6" data-aos="fade-down">
+        <span class="inline-block bg-indigo-200/80 text-indigo-900 text-xs font-bold px-4 py-1 rounded-full tracking-wider uppercase mb-3">
+          Mapa Interactivo Nacional
+        </span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-[#2B2A4C]">Explora El Salvador</h1>
+        <p class="text-sm text-slate-600 mt-2">Pasa el cursor sobre un departamento para ver sus datos o haz clic para explorarlo a fondo</p>
+      </div>
+
+      <div class="relative flex justify-center items-center my-4" data-aos="zoom-in">
+        <div id="mapa-nacional" class="w-full max-w-3xl h-[360px] md:h-[430px] flex justify-center items-center"></div>
+      </div>
+
+      <div id="info-pais" class="bg-white rounded-2xl shadow-lg p-7 md:p-9 max-w-3xl mx-auto my-8 text-slate-600 text-sm leading-relaxed" data-aos="fade-up">
+        <p>
+          <strong>El Salvador</strong>, conocido como el <em>Pulgarcito de América</em>, es el país más pequeño y densamente poblado de Centroamérica. Dividido administrativamente en <strong>14 departamentos</strong> agrupados en tres grandes regiones geográficas (Occidental, Central y Oriental), destaca por su cadena volcánica, lagos de origen cratérico, playas del Pacífico y una rica herencia cultural pipil, lenca y colonial.
+        </p>
+      </div>
+
+      <div id="regiones" class="mt-14 text-center">
+        <h2 class="text-2xl md:text-3xl font-bold text-[#2B2A4C]" data-aos="fade-up">Regiones Geográficas</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-8" data-aos="fade-up">Haz clic en una zona para explorar sus departamentos</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-between hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center">
+              <h3 class="font-bold text-lg text-[#2B2A4C]">Zona Occidental</h3>
+              <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">3 Departamentos</span>
+            </div>
+            <div id="mini-occidental" class="w-44 h-44 my-4 flex items-center justify-center"></div>
+            <button onclick="filtrarZona('Occidental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Occidental →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-between hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="200">
+            <div class="text-center">
+              <h3 class="font-bold text-lg text-[#2B2A4C]">Zona Central</h3>
+              <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">7 Departamentos</span>
+            </div>
+            <div id="mini-central" class="w-44 h-44 my-4 flex items-center justify-center"></div>
+            <button onclick="filtrarZona('Central')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Central →</button>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-between hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="300">
+            <div class="text-center">
+              <h3 class="font-bold text-lg text-[#2B2A4C]">Zona Oriental</h3>
+              <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">4 Departamentos</span>
+            </div>
+            <div id="mini-oriental" class="w-44 h-44 my-4 flex items-center justify-center"></div>
+            <button onclick="filtrarZona('Oriental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Oriental →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: DETALLE DE DEPARTAMENTO -->
+    <section id="vista-detalle" class="hidden">
+      <button onclick="mostrarInicio()" class="btn-navy text-white text-xs font-semibold px-5 py-2 rounded-full mb-6 inline-flex items-center gap-2 shadow">
+        ← Volver al Mapa Nacional
+      </button>
+
+      <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center border-b border-slate-100 pb-8">
+          <div class="bg-indigo-50/70 rounded-2xl p-6 flex flex-col items-center">
+            <span id="det-zona" class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2"></span>
+            <div id="mapa-individual" class="w-full h-64 flex justify-center items-center"></div>
+          </div>
+
+          <div>
+            <h2 id="det-nombre" class="text-3xl md:text-4xl font-extrabold text-[#2B2A4C] mb-4"></h2>
+            <div class="grid grid-cols-2 gap-3 text-sm mb-5">
+              <div class="bg-slate-50 p-3 rounded-xl">
+                <p class="text-xs text-slate-400">Cabecera</p>
+                <p id="det-cabecera" class="font-bold text-slate-800"></p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl">
+                <p class="text-xs text-slate-400">Extensión Territorial</p>
+                <p id="det-extension" class="font-bold text-slate-800"></p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl">
+                <p class="text-xs text-slate-400">Habitantes</p>
+                <p id="det-habitantes" class="font-bold text-slate-800"></p>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl">
+                <p class="text-xs text-slate-400">Fiestas Patronales</p>
+                <p id="det-fiestas" class="font-bold text-slate-800"></p>
+              </div>
+            </div>
+            <h3 class="font-bold text-sm uppercase text-indigo-800 mb-1">Reseña Histórica</h3>
+            <p id="det-historia" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 text-sm">
+          <div class="bg-slate-50 p-5 rounded-2xl">
+            <h3 class="font-bold text-indigo-900 mb-2">Municipios / Distritos</h3>
+            <ul id="det-municipios" class="list-disc list-inside text-slate-600 space-y-1 columns-2"></ul>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl">
+            <h3 class="font-bold text-indigo-900 mb-2">Centros Turísticos</h3>
+            <ul id="det-turismo" class="list-disc list-inside text-slate-600 space-y-1"></ul>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl">
+            <h3 class="font-bold text-indigo-900 mb-2">Hidrografía y Relieve (Lagos, Ríos, Volcanes)</h3>
+            <ul id="det-geografia" class="list-disc list-inside text-slate-600 space-y-1"></ul>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl">
+            <h3 class="font-bold text-indigo-900 mb-2">Personajes Célebres</h3>
+            <ul id="det-personajes" class="list-disc list-inside text-slate-600 space-y-1"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <!-- TOOLTIP FLOTANTE AL PASAR EL CURSOR -->
+  <div id="tooltip" class="fixed opacity-0 z-50 bg-white/95 backdrop-blur-sm border border-indigo-100 shadow-xl rounded-xl p-4 text-xs text-slate-700 w-64">
+    <h4 id="tt-nombre" class="font-extrabold text-sm text-[#2B2A4C] border-b border-slate-100 pb-1.5 mb-2"></h4>
+    <p class="mb-1"><strong>Cabecera:</strong> <span id="tt-cabecera"></span></p>
+    <p class="mb-1"><strong>Extensión:</strong> <span id="tt-extension"></span></p>
+    <p class="mb-1"><strong>Habitantes:</strong> <span id="tt-habitantes"></span></p>
+    <p class="mb-2"><strong>Fiestas:</strong> <span id="tt-fiestas"></span></p>
+    <span class="block text-[11px] font-semibold text-indigo-600">Haz clic para ver detalles completos →</span>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer id="footer" class="bg-navy text-white text-center py-4 text-xs mt-12">
+    Proyecto de Cátedra - Lenguajes Interpretados en el Cliente | Universidad Don Bosco
+    <br>
+    Y el presente trabajo esta realizado por:
+    <br>
+    Francisco Jose Alfaro Romero de carnet AR232958 
+    <br>
+    Josselyn Alexandra Marroquín de carnet JM232958
+    <br>
+    Cesar Giovanni López Ortíz de carnet LO232958
+  </footer>
+
+  <!-- SCRIPTS LOCALES -->
+  <script src="js/aos.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/App.js"></script>
+</body>
+</html>
+
+
+
