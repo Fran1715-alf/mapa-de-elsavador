@@ -225,6 +225,25 @@ function abrirDepartamento(nombre) {
       .attr("stroke", "#ffffff")
       .attr("stroke-width", 2)
       .style("filter", "drop-shadow(0px 6px 8px rgba(30, 58, 138, 0.35))");
+
+    // Mostrar las divisiones solo dentro del departamento seleccionado.
+    svg.append("clipPath")
+      .attr("id", "recorte-departamento")
+      .append("path")
+      .datum(featureDepto)
+      .attr("d", path);
+
+    svg.append("g")
+      .attr("clip-path", "url(#recorte-departamento)")
+      .style("pointer-events", "none")
+      .selectAll("path")
+      .data(geoDataGlobal.divisiones || [])
+      .enter()
+      .append("path")
+      .attr("d", path)
+      .attr("fill", "none")
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 0.7);
   }
 }
 
