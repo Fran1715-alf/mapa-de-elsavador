@@ -160,7 +160,7 @@ function dibujarMiniMapa(zona, selector) {
     });
 }
 
-// 3. MENÚ SUPERIOR POR ZONAS
+// 3. MENÚ SUPERIOR POR ZONAS (COMPATIBLE CON PC, TABLET Y CELULAR)
 function llenarMenuZonas() {
   ["occidental", "central", "oriental"].forEach(z => {
     const ul = document.getElementById(`menu-${z}`);
@@ -169,12 +169,48 @@ function llenarMenuZonas() {
 
   Object.entries(DATOS_DEPARTAMENTOS).forEach(([nombre, info]) => {
     const li = document.createElement("li");
-    li.innerHTML = `<button onclick="abrirDepartamento('${nombre}')" class="hover:text-indigo-600 hover:font-semibold transition text-left w-full py-0.5">${nombre}</button>`;
+    li.innerHTML = `<button onclick="abrirDepartamento('${nombre}'); cerrarMenuZonas();" class="hover:text-indigo-600 hover:font-semibold transition text-left w-full py-0.5 cursor-pointer">${nombre}</button>`;
 
     if (info.zona === "Occidental") document.getElementById("menu-occidental").appendChild(li);
     if (info.zona === "Central") document.getElementById("menu-central").appendChild(li);
     if (info.zona === "Oriental") document.getElementById("menu-oriental").appendChild(li);
   });
+}
+
+function toggleMenuZonas(event) {
+  event.stopPropagation();
+  seleccionarNav("nav-zonas");
+  const dropdown = document.getElementById("dropdown-zonas");
+  const flecha = document.getElementById("flecha-zonas");
+  dropdown.classList.toggle("hidden");
+  flecha.style.transform = dropdown.classList.contains("hidden") ? "rotate(0deg)" : "rotate(180deg)";
+}
+
+function cerrarMenuZonas() {
+  const dropdown = document.getElementById("dropdown-zonas");
+  const flecha = document.getElementById("flecha-zonas");
+  if (dropdown) dropdown.classList.add("hidden");
+  if (flecha) flecha.style.transform = "rotate(0deg)";
+}
+
+document.addEventListener("click", (e) => {
+  const cont = document.getElementById("contenedor-menu-zonas");
+  if (cont && !cont.contains(e.target)) {
+    cerrarMenuZonas();
+  }
+});
+
+// Línea inferior de selección de sección
+function seleccionarNav(idActivo) {
+  document.querySelectorAll(".nav-link").forEach(el => {
+    el.classList.remove("border-white");
+    el.classList.add("border-transparent");
+  });
+  const activo = document.getElementById(idActivo);
+  if (activo) {
+    activo.classList.remove("border-transparent");
+    activo.classList.add("border-white");
+  }
 }
 
 // 4. FILTRAR ZONA DESDE TARJETAS INFERIORES
@@ -226,7 +262,6 @@ function abrirDepartamento(nombre) {
       .attr("stroke-width", 2)
       .style("filter", "drop-shadow(0px 6px 8px rgba(30, 58, 138, 0.35))");
 
-    // Mostrar las divisiones solo dentro del departamento seleccionado.
     svg.append("clipPath")
       .attr("id", "recorte-departamento")
       .append("path")
@@ -252,8 +287,25 @@ function llenarLista(elementId, items) {
   if (ul) ul.innerHTML = items.map(item => `<li>${item}</li>`).join("");
 }
 
-function mostrarInicio() {
+function mostrarInicio(reiniciarMapa = true) {
   document.getElementById("vista-detalle").classList.add("hidden");
   document.getElementById("vista-inicio").classList.remove("hidden");
-  if (geoDataGlobal) dibujarMapaNacional(geoDataGlobal, null);
+  if (reiniciarMapa && geoDataGlobal) dibujarMapaNacional(geoDataGlobal, null);
+}
+
+// 6. BOTÓN PARA REGRESAR ARRIBA
+const btnArriba = document.getElementById("btn-arriba");
+window.addEventListener("scroll", () => {
+  if (!btnArriba) return;
+  if (window.scrollY > 300) {
+    btnArriba.classList.remove("opacity-0", "pointer-events-none");
+    btnArriba.classList.add("opacity-100");
+  } else {
+    btnArriba.classList.add("opacity-0", "pointer-events-none");
+    btnArriba.classList.remove("opacity-100");
+  }
+});
+
+function subirArriba() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }

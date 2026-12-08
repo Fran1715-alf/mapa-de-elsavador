@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Explora El Salvador - Mapa Interactivo</title>
-     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link href="css/aos.css" rel="stylesheet" />
   <script src="js/d3.min.js"></script>
   <link rel="stylesheet" href="css/estilo.css" />
@@ -13,17 +13,21 @@
 
   <!-- BARRA DE NAVEGACIÓN -->
   <header class="bg-navy text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between">
-      <button onclick="mostrarInicio()" class="flex items-center gap-2 font-bold text-lg tracking-wide">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="seleccionarNav('nav-inicio'); mostrarInicio();" class="flex items-center gap-2 font-bold text-lg tracking-wide cursor-pointer">
         <span class="text-xs uppercase opacity-80">SV</span> El Salvador
       </button>
-      <nav class="flex items-center gap-6 text-sm font-medium">
-        <button onclick="mostrarInicio()" class="border-b-2 border-white pb-1">Inicio</button>
-        <a href="#info-pais" onclick="mostrarInicio()" class="hover:text-indigo-200 transition">El Salvador</a>
-        <a href="#regiones" onclick="mostrarInicio()" class="hover:text-indigo-200 transition">Historia</a>
-        <div class="relative group">
-          <button class="flex items-center gap-1 hover:text-indigo-200 transition py-1">Zonas ▾</button>
-          <div class="hidden group-hover:block absolute right-0 mt-0 w-64 bg-white text-slate-800 rounded-xl shadow-xl p-4 z-50 border border-indigo-100">
+      <nav class="flex flex-wrap items-center gap-5 md:gap-6 text-sm font-medium">
+        <button id="nav-inicio" onclick="seleccionarNav('nav-inicio'); mostrarInicio();" class="nav-link border-b-2 border-white pb-1 transition cursor-pointer">Inicio</button>
+        <a id="nav-pais" href="#info-pais" onclick="seleccionarNav('nav-pais'); mostrarInicio(false);" class="nav-link border-b-2 border-transparent hover:text-indigo-200 pb-1 transition">El Salvador</a>
+        <a id="nav-historia" href="#historia-sv" onclick="seleccionarNav('nav-historia'); mostrarInicio(false);" class="nav-link border-b-2 border-transparent hover:text-indigo-200 pb-1 transition">Historia</a>
+        
+        <!-- LISTA DESPLEGABLE DE ZONAS (FUNCIONA EN PC, TABLET Y CELULAR) -->
+        <div class="relative" id="contenedor-menu-zonas">
+          <button id="nav-zonas" onclick="toggleMenuZonas(event)" class="nav-link border-b-2 border-transparent flex items-center gap-1 hover:text-indigo-200 pb-1 transition cursor-pointer">
+            Zonas <span id="flecha-zonas" class="transition-transform duration-200">▾</span>
+          </button>
+          <div id="dropdown-zonas" class="hidden absolute right-0 mt-2 w-64 bg-white text-slate-800 rounded-xl shadow-xl p-4 z-50 border border-indigo-100 max-h-[80vh] overflow-y-auto">
             <div class="mb-3">
               <p class="text-xs font-bold uppercase text-indigo-700 mb-1">Zona Occidental</p>
               <ul id="menu-occidental" class="text-xs space-y-1"></ul>
@@ -38,7 +42,8 @@
             </div>
           </div>
         </div>
-        <a href="#footer" class="hover:text-indigo-200 transition">Contactos</a>
+
+        <a id="nav-contactos" href="#footer" onclick="seleccionarNav('nav-contactos');" class="nav-link border-b-2 border-transparent hover:text-indigo-200 pb-1 transition">Contactos</a>
       </nav>
     </div>
   </header>
@@ -60,10 +65,23 @@
         <div id="mapa-nacional" class="w-full max-w-3xl h-[360px] md:h-[430px] flex justify-center items-center"></div>
       </div>
 
-      <div id="info-pais" class="bg-white rounded-2xl shadow-lg p-7 md:p-9 max-w-3xl mx-auto my-8 text-slate-600 text-sm leading-relaxed" data-aos="fade-up">
+      <div id="info-pais" class="bg-white rounded-2xl shadow-lg p-7 md:p-9 max-w-3xl mx-auto my-8 text-slate-600 text-sm leading-relaxed space-y-4" data-aos="fade-up">
         <p>
-          <strong>El Salvador</strong>, conocido como el <em>Pulgarcito de América</em>, es el país más pequeño y densamente poblado de Centroamérica. Dividido administrativamente en <strong>14 departamentos</strong> agrupados en tres grandes regiones geográficas (Occidental, Central y Oriental), destaca por su cadena volcánica, lagos de origen cratérico, playas del Pacífico y una rica herencia cultural pipil, lenca y colonial.
+          <strong>El Salvador</strong>, conocido como el <em>Pulgarcito de América</em>, es el país más pequeño y densamente poblado de Centroamérica, con una superficie de <strong>21,041 km²</strong> y costa exclusivamente en el océano Pacífico. Dividido administrativamente en <strong>14 departamentos</strong> agrupados en tres grandes regiones geográficas (Occidental, Central y Oriental) y organizados actualmente en <strong>44 municipios y 262 distritos</strong>, destaca por su cadena volcánica, lagos de origen cratérico, playas y una rica herencia cultural pipil, lenca y colonial.
         </p>
+
+        <div id="historia-sv" class="pt-4 border-t border-slate-100 space-y-3">
+          <h2 class="text-lg font-bold text-[#2B2A4C]">Reseña Histórica de El Salvador</h2>
+          <p>
+            <strong>Época Prehispánica y Colonial:</strong> Antes de la llegada de los españoles en 1524, el territorio estuvo habitado por pueblos mayas, lencas y pipiles, quienes consolidaron el Señorío de Cuscatlán. Durante la época colonial, tras la fundación de la villa de San Salvador en 1525, la economía giró en torno a la producción y exportación de cacao, bálsamo y añil dentro de la Capitanía General de Guatemala.
+          </p>
+          <p>
+            <strong>Independencia y República Cafetalera:</strong> El Salvador fue cuna de los primeros movimientos independentistas de Centroamérica en 1811 y 1814, alcanzando la emancipación definitiva el <strong>15 de septiembre de 1821</strong>. A finales del siglo XIX, el cultivo del café impulsó la modernización de la infraestructura, el ferrocarril y el crecimiento urbano de las principales ciudades.
+          </p>
+          <p>
+            <strong>Siglo XX y Actualidad:</strong> Tras décadas de transformaciones políticas y el conflicto armado interno (1980–1992), el país abrió una nueva etapa democrática con la firma de los <strong>Acuerdos de Paz el 16 de enero de 1992</strong>. En la actualidad, El Salvador cuenta con una división político-administrativa reestructurada en 44 municipios y 262 distritos vigentes desde 2024.
+          </p>
+        </div>
       </div>
 
       <div id="regiones" class="mt-14 text-center">
@@ -77,7 +95,7 @@
               <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">3 Departamentos</span>
             </div>
             <div id="mini-occidental" class="w-44 h-44 my-4 flex items-center justify-center"></div>
-            <button onclick="filtrarZona('Occidental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Occidental →</button>
+            <button onclick="filtrarZona('Occidental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition cursor-pointer">Ver Zona Occidental →</button>
           </div>
 
           <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-between hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="200">
@@ -86,7 +104,7 @@
               <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">7 Departamentos</span>
             </div>
             <div id="mini-central" class="w-44 h-44 my-4 flex items-center justify-center"></div>
-            <button onclick="filtrarZona('Central')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Central →</button>
+            <button onclick="filtrarZona('Central')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition cursor-pointer">Ver Zona Central →</button>
           </div>
 
           <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-between hover:shadow-xl transition" data-aos="fade-up" data-aos-delay="300">
@@ -95,7 +113,7 @@
               <span class="inline-block bg-sky-100 text-sky-800 text-xs font-semibold px-3 py-0.5 rounded-full mt-1">4 Departamentos</span>
             </div>
             <div id="mini-oriental" class="w-44 h-44 my-4 flex items-center justify-center"></div>
-            <button onclick="filtrarZona('Oriental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition">Ver Zona Oriental →</button>
+            <button onclick="filtrarZona('Oriental')" class="btn-navy text-white text-xs font-semibold w-full py-2.5 rounded-full transition cursor-pointer">Ver Zona Oriental →</button>
           </div>
         </div>
       </div>
@@ -103,7 +121,7 @@
 
     <!-- VISTA 2: DETALLE DE DEPARTAMENTO -->
     <section id="vista-detalle" class="hidden">
-      <button onclick="mostrarInicio()" class="btn-navy text-white text-xs font-semibold px-5 py-2 rounded-full mb-6 inline-flex items-center gap-2 shadow">
+      <button onclick="seleccionarNav('nav-inicio'); mostrarInicio();" class="btn-navy text-white text-xs font-semibold px-5 py-2 rounded-full mb-6 inline-flex items-center gap-2 shadow cursor-pointer">
         ← Volver al Mapa Nacional
       </button>
 
@@ -141,8 +159,8 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 text-sm">
           <div class="bg-slate-50 p-5 rounded-2xl">
-            <h3 class="font-bold text-indigo-900 mb-2">Municipios / Distritos</h3>
-            <ul id="det-municipios" class="list-disc list-inside text-slate-600 space-y-1 columns-2"></ul>
+            <h3 class="font-bold text-indigo-900 mb-2">Municipios y Distritos</h3>
+            <ul id="det-municipios" class="list-disc list-inside text-slate-600 space-y-1.5 text-xs"></ul>
           </div>
           <div class="bg-slate-50 p-5 rounded-2xl">
             <h3 class="font-bold text-indigo-900 mb-2">Centros Turísticos</h3>
@@ -161,7 +179,13 @@
     </section>
   </main>
 
-    <!-- TOOLTIP FLOTANTE AL PASAR EL CURSOR -->
+  <!-- BOTÓN PARA REGRESAR ARRIBA -->
+  <button id="btn-arriba" onclick="subirArriba()" title="Regresar arriba"
+    class="fixed bottom-16 right-6 z-40 btn-navy text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 cursor-pointer">
+    ↑
+  </button>
+
+  <!-- TOOLTIP FLOTANTE AL PASAR EL CURSOR -->
   <div id="tooltip" class="fixed opacity-0 z-50 bg-white/95 backdrop-blur-sm border border-indigo-100 shadow-xl rounded-xl p-4 text-xs text-slate-700 w-64">
     <h4 id="tt-nombre" class="font-extrabold text-sm text-[#2B2A4C] border-b border-slate-100 pb-1.5 mb-2"></h4>
     <p class="mb-1"><strong>Cabecera:</strong> <span id="tt-cabecera"></span></p>
@@ -179,9 +203,9 @@
     <br>
     Francisco Jose Alfaro Romero de carnet AR232958 
     <br>
-    Josselyn Alexandra Marroquín de carnet JM232958
+    Josselyn Alexandra Marroquín de carnet MA250249
     <br>
-    Cesar Giovanni López Ortíz de carnet LO232958
+    Cesar Giovanni López Ortíz de carnet LO232756
   </footer>
 
   <!-- SCRIPTS LOCALES -->
@@ -190,6 +214,3 @@
   <script src="js/App.js"></script>
 </body>
 </html>
-
-
-
